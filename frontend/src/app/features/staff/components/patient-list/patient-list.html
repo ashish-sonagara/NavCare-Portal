@@ -1,38 +1,117 @@
-<div class="page-head">
-  <h1>Patients</h1>
-  <a class="btn" routerLink="/staff/patients/new">Add patient</a>
-</div>
-
-@if (error()) {
-  <div class="error" role="alert">{{ error() }}</div>
-} @else if (patients() === null) {
-  <p class="empty">Loading…</p>
-} @else if (patients()!.length === 0) {
-  <p class="empty panel">No patients registered yet.</p>
-} @else {
-  <div class="table-wrap">
-    <table class="data">
-      <thead>
-        <tr>
-          <th>Patient ID</th><th>Name</th><th>Age</th><th>Ward / Bed</th>
-          <th>Condition</th><th>Surgery</th><th>Family contact</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (p of patients(); track p.id) {
-          <tr>
-            <td>{{ p.patientCode }}</td>
-            <td>{{ p.name }}</td>
-            <td>{{ p.age }}</td>
-            <td>{{ p.ward || '—' }} / {{ p.bedNumber || '—' }}</td>
-            <td><span class="badge" [class]="p.currentCondition">{{ p.currentCondition }}</span></td>
-            <td>
-              @if (p.surgeryRequired) { <span class="badge urgent">Required</span> } @else { No }
-            </td>
-            <td>{{ p.familyContactName }} · {{ p.familyContactPhone }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
+<main class="data-page patient-page">
+  <div class="data-page-header">
+    <div>
+      <p class="data-eyebrow">Emergency desk</p>
+      <h1>Patients</h1>
+    </div>
+    <a class="btn data-primary-action" routerLink="/staff/patients/new">
+      <span aria-hidden="true">+</span>
+      Add patient
+    </a>
   </div>
-}
+
+  <section class="data-panel" aria-label="Patient records">
+    <div class="data-toolbar">
+      <form class="data-search" (ngSubmit)="onSearch()">
+        <label class="data-search-icon" for="patientSearch" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20">
+            <path d="m21 21-4.35-4.35m1.35-5.15a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </label>
+        <input type="search" id="patientSearch" name="patientSearch"
+          placeholder="Search by patient, family contact or phone"
+          aria-label="Search patients" [(ngModel)]="searchText" />
+        <button type="submit" class="btn data-search-button">Search</button>
+      </form>
+
+      <div class="data-record-count">
+        <strong>{{ totalRecords }}</strong>
+        <span>{{ totalRecords === 1 ? 'patient' : 'patients' }}</span>
+      </div>
+    </div>
+
+    @if (patientLoader && patients().length === 0) {
+      <div class="data-loading" role="status">
+        <div class="spinner" aria-hidden="true"></div>
+        <span>Loading patients...</span>
+      </div>
+    } @else if (!patientLoader && noPatientFound) {
+      <div class="data-empty">
+        <div class="data-empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="42" height="42">
+            <path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10Zm0-11v4m-2-2h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h2>No patients found</h2>
+        <p>{{ searchText ? 'Try a different search term.' : 'Register the first arriving patient to get started.' }}</p>
+        @if (!searchText) {
+          <a class="btn data-primary-action" routerLink="/staff/patients/new">Add patient</a>
+        }
+      </div>
+    } @else {
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Age / Gender</th>
+              <th>Ward / Bed</th>
+              <th>Condition</th>
+              <th>Surgery</th>
+              <th>Hospital</th>
+              <th>Family contact</th>
+              <th>Admitted</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of patients(); track p.id) {
+              <tr class="clickable-row" tabindex="0" role="link"
+                [attr.aria-label]="'Edit ' + p.patientName"
+                [class.is-opening]="openingPatientID === p.id"
+                (click)="openPatient(p.id)"
+                (keydown.enter)="openPatient(p.id)">
+                <td data-label="Patient">
+                  <div class="staff-name-cell">
+                    <span class="staff-avatar" aria-hidden="true">{{ p.patientName.charAt(0).toUpperCase() }}</span>
+                    <strong>{{ p.patientName }}</strong>
+                  </div>
+                </td>
+                <td data-label="Age / Gender">{{ p.age ?? '—' }} · {{ p.gender || '—' }}</td>
+                <td data-label="Ward / Bed">{{ p.ward || '—' }} / {{ p.bedNumber || '—' }}</td>
+                <td data-label="Condition">
+                  <span class="condition-badge" [class]="'condition-badge ' + (p.currentCondition ?? '').toLowerCase()">{{ p.currentCondition || '—' }}</span>
+                </td>
+                <td data-label="Surgery">
+                  @if (p.surgeryRequired) { <span class="condition-badge critical">Required</span> } @else { No }
+                </td>
+                <td data-label="Hospital">
+                  <div class="hospital-cell">
+                    <span>{{ p.hospitalName || '—' }}{{ p.branchName ? ' · ' + p.branchName : '' }}</span>
+                    @if (p.navigationLink) {
+                      <small><a (click)="$event.stopPropagation()" [href]="p.navigationLink" target="_blank" rel="noopener">Get navigation &#8599;</a></small>
+                    }
+                  </div>
+                </td>
+                <td data-label="Family contact">
+                  <div class="hospital-cell">
+                    <span>{{ p.familyContactName }}</span>
+                    <small><a (click)="$event.stopPropagation()" href="tel:{{ p.familyContactPhone }}">{{ p.familyContactPhone }}</a></small>
+                  </div>
+                </td>
+                <td data-label="Admitted">{{ p.admittedAt || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (patients().length > 0 && patients().length < totalRecords) {
+        <div class="data-load-more">
+          <button class="btn ghost" type="button" (click)="fetchAllPatients($event)" [disabled]="loadPatientData || patientLoader">
+            {{ patientLoader ? 'Loading...' : 'Load more' }}
+          </button>
+        </div>
+      }
+    }
+  </section>
+</main>

@@ -1,0 +1,18 @@
+<div class="toast-stack" aria-live="polite">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div class="toast" [class]="'toast toast-' + toast.type" [attr.role]="toast.type === 'success' ? 'status' : 'alert'">
+      <span class="toast-icon" aria-hidden="true">
+        @switch (toast.type) {
+          @case ('success') { &#10003; }
+          @case ('error') { &#10005; }
+          @case ('warning') { ! }
+        }
+      </span>
+      <div class="toast-body">
+        <strong>{{ toast.title }}</strong>
+        <p>{{ toast.message }}</p>
+      </div>
+      <button type="button" class="toast-close" aria-label="Dismiss" (click)="toastService.dismiss(toast.id)">&times;</button>
+    </div>
+  }
+</div>
