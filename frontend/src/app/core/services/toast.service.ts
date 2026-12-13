@@ -9,22 +9,22 @@ export interface Toast {
   message: string;
 }
 
-/** App-wide toasts. Inject it anywhere and call success(), error() or warning(). */
+/** App-wide toasts. Inject it anywhere and call showSuccess(), showError() or showWarning(). */
 @Injectable({ providedIn: 'root' })
-export class ToastService {
+export class ToastrService {
   private nextId = 0;
   private readonly timers = new Map<number, ReturnType<typeof setTimeout>>();
   readonly toasts = signal<Toast[]>([]);
 
-  success(message: string, title = 'Success', duration = 3000): void {
+  showSuccess(message: string, title = 'Success', duration = 3000): void {
     this.show('success', message, title, duration);
   }
 
-  error(message: string, title = 'Error', duration = 5000): void {
+  showError(message: string, title = 'Error', duration = 5000): void {
     this.show('error', message, title, duration);
   }
 
-  warning(message: string, title = 'Warning', duration = 4000): void {
+  showWarning(message: string, title = 'Warning', duration = 4000): void {
     this.show('warning', message, title, duration);
   }
 

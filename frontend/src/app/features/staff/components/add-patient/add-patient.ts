@@ -1,8 +1,8 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { SessionService } from '../../../../core/services/session.service';
-import { ToastService } from '../../../../core/services/toast.service';
+import { ToastrService } from '../../../../core/services/toast.service';
 import { AppInput } from '../../../../shared/components/app-input/app-input';
 import { PatientCondition, PatientDTO } from '../../model/patient.model';
 import { PatientAPIService } from '../../service/patient-api.service';
@@ -18,15 +18,13 @@ export class AddPatient implements OnInit {
   private readonly router = inject(Router);
   private readonly patientApiService = inject(PatientAPIService);
   private readonly sessionService = inject(SessionService);
-  private readonly toast = inject(ToastService);
+  private readonly toastrService: ToastrService = inject(ToastrService);
 
-  /** Filled from the route /staff/patients/edit/:patientID. Empty means "add" mode. */
-  readonly patientID = input<string>();
+  readonly patientID = signal<string | null>(null);
   readonly isEdit = signal(false);
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly deleting = signal(false);
-  /** true while the link input is shown; false shows the short chip instead. */
   readonly editingLink = signal(true);
 
   readonly conditions = Object.values(PatientCondition);
@@ -50,34 +48,36 @@ export class AddPatient implements OnInit {
   });
 
   ngOnInit(): void {
-    const id = Number(this.patientID());
-    if (!id) return;
+    const patientID = this.sessionService.getPatientID();
+    const staffID = this.sessionService.loggedInUser()?.userID;
 
-    this.isEdit.set(true);
-
-    // The list page passes the patient it already fetched; on a page refresh we fetch it here.
-    const passed = history.state?.patient as PatientDTO | undefined;
-    if (passed && Number(passed.id) === id) {
-      this.prefill(passed);
+    if (!staffID) {
+      this.toastrService.showError('Unable to identify the logged-in staff member.');
+      this.sessionService.removePatientID();
+      this.router.navigate(['/staff/patients']);
       return;
     }
 
-    const staffID = this.sessionService.loggedInUser()?.userID;
-    if (!staffID) return;
+    if (patientID) {
+      this.patientID.set(patientID);
+      this.isEdit.set(true);
+      this.fetchPatientByID(Number(patientID), staffID);
+    }
+  }
 
+  private fetchPatientByID(patientID: number, staffID: number): void {
     this.loading.set(true);
-    this.patientApiService.getPatientById(id, staffID).subscribe({
+
+    this.patientApiService.getPatientById(patientID, staffID).subscribe({
       next: (res: any) => {
         this.loading.set(false);
-        if (res?.success === false || !res?.data) {
-          this.toast.error(res?.message ?? 'Unable to load patient details.');
-          this.router.navigate(['/staff/patients']);
-          return;
+        if (res?.success === true) {
+          this.prefill(res.data);
         }
-        this.prefill(res.data);
       },
       error: () => {
         this.loading.set(false);
+        this.sessionService.removePatientID();
         this.router.navigate(['/staff/patients']);
       },
     });
@@ -101,6 +101,10 @@ export class AddPatient implements OnInit {
       navigationLink: p.navigationLink ?? '',
     });
     this.editingLink.set(!p.navigationLink);
+  }
+
+  clearPatientID(): void {
+    this.sessionService.removePatientID();
   }
 
   /** When the link input loses focus with a valid link, collapse it into the short chip. */
@@ -132,7 +136,7 @@ export class AddPatient implements OnInit {
 
     const staffID = this.sessionService.loggedInUser()?.userID;
     if (!staffID) {
-      this.toast.error('Unable to identify the logged-in staff member.');
+      this.toastrService.showError('Unable to identify the logged-in staff member.');
       return;
     }
 
@@ -160,17 +164,19 @@ export class AddPatient implements OnInit {
 
     this.saving.set(true);
     request$.subscribe({
-      next: (response: any) => {
-        this.saving.set(false);
-        if (response?.success === false) {
-          this.toast.error(response.message ?? 'Unable to save patient.');
-          return;
+      next: (res: any) => {
+        if (res.success === true) {
+          this.saving.set(false);
+          this.toastrService.showSuccess(res?.message);
+          this.patientForm.reset()
+          this.sessionService.removePatientID();
+          this.router.navigate(['/staff/patients']);
         }
-        this.toast.success(response?.message ?? (this.isEdit() ? 'Patient updated successfully' : 'Patient created successfully'));
-        this.router.navigate(['/staff/patients']);
       },
-      // APIService already shows an error toast for failed requests.
-      error: () => this.saving.set(false),
+      error: (res: any) => {
+        this.saving.set(false)
+        this.toastrService.showError(res.message ?? 'Unable to save patient.');
+      }
     });
   }
 
@@ -184,10 +190,11 @@ export class AddPatient implements OnInit {
       next: (response: any) => {
         this.deleting.set(false);
         if (response?.success === false) {
-          this.toast.error(response.message ?? 'Unable to delete patient.');
+          this.toastrService.showError(response.message ?? 'Unable to delete patient.');
           return;
         }
-        this.toast.success(response?.message ?? 'Patient deleted successfully');
+        this.toastrService.showSuccess(response?.message ?? 'Patient deleted successfully');
+        this.sessionService.removePatientID();
         this.router.navigate(['/staff/patients']);
       },
       error: () => this.deleting.set(false),

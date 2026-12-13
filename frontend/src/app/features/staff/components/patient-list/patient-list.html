@@ -4,7 +4,7 @@
       <p class="data-eyebrow">Emergency desk</p>
       <h1>Patients</h1>
     </div>
-    <a class="btn data-primary-action" routerLink="/staff/patients/new">
+    <a class="btn data-primary-action" routerLink="/staff/patients/new" (click)="clearPatientID()">
       <span aria-hidden="true">+</span>
       Add patient
     </a>
@@ -45,7 +45,7 @@
         <h2>No patients found</h2>
         <p>{{ searchText ? 'Try a different search term.' : 'Register the first arriving patient to get started.' }}</p>
         @if (!searchText) {
-          <a class="btn data-primary-action" routerLink="/staff/patients/new">Add patient</a>
+          <a class="btn data-primary-action" routerLink="/staff/patients/new" (click)="clearPatientID()">Add patient</a>
         }
       </div>
     } @else {
@@ -67,9 +67,8 @@
             @for (p of patients(); track p.id) {
               <tr class="clickable-row" tabindex="0" role="link"
                 [attr.aria-label]="'Edit ' + p.patientName"
-                [class.is-opening]="openingPatientID === p.id"
-                (click)="openPatient(p.id)"
-                (keydown.enter)="openPatient(p.id)">
+                (click)="editPatient(p.id)"
+                (keydown.enter)="editPatient(p.id)">
                 <td data-label="Patient">
                   <div class="staff-name-cell">
                     <span class="staff-avatar" aria-hidden="true">{{ p.patientName.charAt(0).toUpperCase() }}</span>

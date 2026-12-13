@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { PatientAPIService } from '../../service/patient-api.service';
 import { PatientDTO } from '../../model/patient.model';
-import { ToastService } from '../../../../core/services/toast.service';
+import { ToastrService } from '../../../../core/services/toast.service';
 import { SessionService } from '../../../../core/services/session.service';
 
 @Component({
@@ -14,7 +14,7 @@ import { SessionService } from '../../../../core/services/session.service';
 })
 export class PatientList implements OnInit {
   private readonly patientApiService = inject(PatientAPIService);
-  private readonly toast = inject(ToastService);
+  private readonly toastrService: ToastrService = inject(ToastrService);
   private readonly sessionService = inject(SessionService);
   private readonly router = inject(Router);
 
@@ -27,7 +27,6 @@ export class PatientList implements OnInit {
   patientLoader = false;
   loadPatientData = false;
   totalRecords = 0;
-  openingPatientID: number | null = null;
 
   ngOnInit(): void {
     this.fetchAllPatients('');
@@ -40,7 +39,7 @@ export class PatientList implements OnInit {
 
     const staffID = this.sessionService.loggedInUser()?.userID;
     if (!staffID) {
-      this.toast.error('Unable to identify the logged-in staff member.');
+      this.toastrService.showError('Unable to identify the logged-in staff member.');
       return;
     }
 
@@ -90,7 +89,7 @@ export class PatientList implements OnInit {
 
       this.noPatientFound = this.patients().length === 0;
     } else {
-      this.toast.error(res.message ?? 'Unable to load patients.');
+      this.toastrService.showError(res.message ?? 'Unable to load patients.');
     }
 
     this.loadPatientData = false;
@@ -101,22 +100,17 @@ export class PatientList implements OnInit {
     this.fetchAllPatients('');
   }
 
-  /** Row click: load the full patient details, then open the form in edit mode, prefilled. */
-  openPatient(patientID: number) {
-    const staffID = this.sessionService.loggedInUser()?.userID;
-    if (this.openingPatientID || !staffID) return;
-    this.openingPatientID = patientID;
+  clearPatientID(): void {
+    this.sessionService.removePatientID();
+  }
 
-    this.patientApiService.getPatientById(patientID, staffID).subscribe({
-      next: (res: any) => {
-        this.openingPatientID = null;
-        if (res?.success === false || !res?.data) {
-          this.toast.error(res?.message ?? 'Unable to load patient details.');
-          return;
-        }
-        this.router.navigate(['/staff/patients/edit', patientID], { state: { patient: res.data } });
-      },
-      error: () => (this.openingPatientID = null),
-    });
+  editPatient(patientID: number): void {
+    if (!patientID) {
+      this.toastrService.showError('Patient ID is missing.');
+      return;
+    }
+
+    this.sessionService.setPatientID(patientID);
+    this.router.navigate(['/staff/patients/new']);
   }
 }

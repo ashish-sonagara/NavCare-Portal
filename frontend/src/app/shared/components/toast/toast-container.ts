@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { ToastService } from '../../../core/services/toast.service';
+import { ToastrService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-toast-container',
@@ -7,5 +7,5 @@ import { ToastService } from '../../../core/services/toast.service';
   styleUrl: './toast-container.scss',
 })
 export class ToastContainer {
-  readonly toastService = inject(ToastService);
+  readonly toastrService: ToastrService = inject(ToastrService);
 }

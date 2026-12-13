@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { StaffAPIService } from '../../service/staff-api.service';
 import { StaffDTO } from '../../model/staff.model';
-import { ToastService } from '../../../../core/services/toast.service';
+import { ToastrService } from '../../../../core/services/toast.service';
 import { SessionService } from '../../../../core/services/session.service';
 
 @Component({
@@ -14,10 +14,12 @@ import { SessionService } from '../../../../core/services/session.service';
   templateUrl: './staff-list.html',
 })
 export class StaffList implements OnInit {
+
   private readonly staffApiService = inject(StaffAPIService);
-  private readonly toast = inject(ToastService);
+  private readonly toastrService: ToastrService = inject(ToastrService);
   private readonly sessionService = inject(SessionService);
   private readonly router = inject(Router);
+
   readonly staff = signal<StaffDTO[]>([]);
 
   searchText = '';
@@ -25,22 +27,22 @@ export class StaffList implements OnInit {
   pageSize = 20;
   noStaffFound = false;
   staffLoader = false;
-  loadStaffData = false;
   totalRecords = 0;
-  openingStaffID: number | null = null;
+  adminID: number = 0;
 
   ngOnInit(): void {
+    const fetchAdminID = this.sessionService.loggedInUser()?.userID;
+    if(fetchAdminID) this.adminID = fetchAdminID;
     this.fetchAllStaff('');
   }
 
   fetchAllStaff(event: any) {
-    if (this.loadStaffData || (event && this.staff().length >= this.totalRecords)) {
+    if (this.staffLoader || (event && this.staff().length >= this.totalRecords)) {
       return;
     }
 
     this.noStaffFound = false;
     this.staffLoader = true;
-    this.loadStaffData = true;
 
     if (event === '') {
       this.pageNo = 1;
@@ -49,26 +51,23 @@ export class StaffList implements OnInit {
       this.pageNo = Number(this.pageNo) + 1;
     }
 
-    const adminID = this.sessionService.loggedInUser()?.userID;
-    if (!adminID) {
-      this.toast.error('Unable to identify the logged-in admin.');
+    if (!this.adminID) {
+      this.toastrService.showError('Unable to identify the logged-in admin.');
       this.staffLoader = false;
-      this.loadStaffData = false;
       return;
     }
 
-    let params = new HttpParams().set('adminID', String(adminID));
-    if (this.searchText) params = params.set('searchText', this.searchText.trim());
-    params = params.set('pageNo', String(this.pageNo));
-    params = params.set('pageSize', String(this.pageSize));
+    let params = new HttpParams()
+      .set('adminID', String(this.adminID))
+      .set('pageNo', String(this.pageNo))
+      .set('pageSize', String(this.pageSize))
 
+    if (this.searchText) params = params.set('searchText', this.searchText.trim());
 
     this.staffApiService.fetchStaffList(params).subscribe({
       next: res => this.handleStaffResponse(res, event),
-      // APIService already shows an error toast for failed requests.
       error: () => {
         if (event !== '') this.pageNo--;
-        this.loadStaffData = false;
         this.staffLoader = false;
       }
     });
@@ -76,28 +75,32 @@ export class StaffList implements OnInit {
 
   handleStaffResponse(res: any, event: any) {
     if (res.success === true) {
-      const result = res.serviceResult ?? res.data ?? res;
+      const result = res.data ?? res;
       this.pageNo = Number(result.pageNo ?? this.pageNo);
-      this.totalRecords = Number(result.totalRecords ?? result.totalElements ?? 0);
-      const newRecords: StaffDTO[] = result.records ?? result.content ?? [];
+      this.totalRecords = Number(result.totalRecords ?? 0);
+      const newRecords: StaffDTO[] = result.records ?? [];
+
+      const seenIds = new Set(event === '' ? [] : this.staff().map(staff => staff.staffID));
+      const uniqueRecords = newRecords.filter(staff => {
+        if (seenIds.has(staff.staffID)) {
+          return false;
+        }
+        seenIds.add(staff.staffID);
+        return true;
+      });
 
       if (event === '') {
-        this.staff.set(newRecords);
-      } else {
-        const existingIds = new Set(this.staff().map(staff => staff.staffID));
-        const uniqueNewRecords = newRecords.filter(staff => !existingIds.has(staff.staffID));
-        if (uniqueNewRecords.length > 0) {
-          this.staff.update(current => [...current, ...uniqueNewRecords]);
-        }
+        this.staff.set(uniqueRecords);
+      } else if (uniqueRecords.length > 0) {
+        this.staff.update(current => [...current, ...uniqueRecords]);
       }
       
-      this.toast.success(res.message)
+      this.toastrService.showSuccess(res.message)
       this.noStaffFound = this.staff().length === 0;
     } else {
-      this.toast.error(res.message ?? 'Unable to load staff.');
+      this.toastrService.showError(res.message ?? 'Unable to load staff.');
     }
 
-    this.loadStaffData = false;
     this.staffLoader = false;
   }
 
@@ -105,21 +108,16 @@ export class StaffList implements OnInit {
     this.fetchAllStaff('');
   }
 
-  /** Row click: load the full staff details, then open the form in edit mode, prefilled. */
-  openStaff(staffID: number) {
-    if (this.openingStaffID) return;
-    this.openingStaffID = staffID;
+  editStaff(staffID: number) {
+    if (!staffID) {
+      this.toastrService.showError('Staff ID is Null');
+      return
+    }
+    this.sessionService.setStaffID(staffID);
+    this.router.navigate(['/admin/staff/new']);
+  }
 
-    this.staffApiService.getStaffById(staffID).subscribe({
-      next: (res: any) => {
-        this.openingStaffID = null;
-        if (res?.success === false || !res?.data) {
-          this.toast.error(res?.message ?? 'Unable to load staff details.');
-          return;
-        }
-        this.router.navigate(['/admin/staff/edit', staffID], { state: { staff: res.data } });
-      },
-      error: () => (this.openingStaffID = null),
-    });
+  clearStaffID(): void {
+    this.sessionService.removeStaffID();
   }
 }

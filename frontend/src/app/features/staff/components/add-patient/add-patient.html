@@ -2,14 +2,13 @@
   <div class="data-page-header">
     <div>
       <nav class="crumbs" aria-label="Breadcrumb">
-        <a routerLink="/staff/patients">Patients</a>
+        <a routerLink="/staff/patients" (click)="clearPatientID()">Patients</a>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{{ isEdit() ? 'Edit' : 'New' }}</span>
       </nav>
       <h1>{{ isEdit() ? 'Edit patient' : 'Register patient' }}</h1>
     </div>
-    <a class="btn ghost data-primary-action" routerLink="/staff/patients">
-      <span aria-hidden="true">&larr;</span>
+    <a class="btn ghost data-primary-action" routerLink="/staff/patients" (click)="clearPatientID()">
       Back to patients
     </a>
   </div>
@@ -134,7 +133,7 @@
             {{ deleting() ? 'Deleting...' : 'Delete patient' }}
           </button>
         }
-        <a class="btn ghost" routerLink="/staff/patients">Cancel</a>
+        <a class="btn ghost" routerLink="/staff/patients" (click)="clearPatientID()">Cancel</a>
         <button class="btn" type="submit" [disabled]="saving() || loading() || deleting()">
           {{ saving() ? 'Saving...' : (isEdit() ? 'Update patient' : 'Save patient') }}
         </button>
