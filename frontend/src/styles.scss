@@ -1,4 +1,5 @@
 @use './app/shared/styles/data-list';
+@use './app/shared/styles/form-page';
 
 :root {
   --color-text: #17362d;
@@ -12,6 +13,8 @@
   --color-border: #c9ddd3;
   --color-danger: #b3261e;
   --color-danger-soft: #fbe9e7;
+  --color-warning: #a15c07;
+  --color-warning-soft: #fdf1dc;
   --color-focus: #17694d;
   --color-shadow: rgb(23 54 45 / 16%);
   --ink: var(--color-text);
@@ -41,6 +44,21 @@ body {
 
 a {
   color: var(--brand);
+}
+
+/* Header on top, routed page fills the rest of the screen. */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+
+  > router-outlet + * {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
 }
 
 h1,
