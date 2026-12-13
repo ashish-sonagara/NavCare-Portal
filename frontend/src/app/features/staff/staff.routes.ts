@@ -10,9 +10,4 @@ export const STAFF_ROUTES: Routes = [
     path: 'patients/new',
     loadComponent: () => import('./components/add-patient/add-patient').then((m) => m.AddPatient),
   },
-  {
-    // Same page as "new", opened in edit mode.
-    path: 'patients/edit/:patientID',
-    loadComponent: () => import('./components/add-patient/add-patient').then((m) => m.AddPatient),
-  },
 ];

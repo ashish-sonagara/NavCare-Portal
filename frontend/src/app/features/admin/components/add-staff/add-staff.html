@@ -9,7 +9,6 @@
       <h1>{{ isEdit() ? 'Edit staff member' : 'Add staff member' }}</h1>
     </div>
     <a class="btn ghost data-primary-action" routerLink="/admin/staff">
-      <span aria-hidden="true">&larr;</span>
       Back to staff list
     </a>
   </div>
@@ -54,9 +53,11 @@
           <app-input label="Username" placeholder="Enter username" autocomplete="off"
             formControlName="userName" [error]="fieldError('userName')" />
 
-          <app-input [label]="isEdit() ? 'New password (optional)' : 'Password'" type="password"
-            [placeholder]="isEdit() ? 'Leave empty to keep current' : 'At least 8 characters'"
-            autocomplete="new-password" formControlName="password" [error]="fieldError('password')" />
+          @if(!isEdit()) {
+            <app-input label="Password" type="password" placeholder='At least 8 characters' 
+              autocomplete="new-password" formControlName="password" [error]="fieldError('password')" />
+          }
+          
         </div>
       </section>
 

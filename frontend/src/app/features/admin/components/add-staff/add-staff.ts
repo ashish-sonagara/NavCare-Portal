@@ -1,4 +1,4 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Role } from '../../../../core/enum/role.enum';
@@ -6,7 +6,7 @@ import { SessionService } from '../../../../core/services/session.service';
 import { AppInput } from '../../../../shared/components/app-input/app-input';
 import { StaffDTO } from '../../model/staff.model';
 import { StaffAPIService } from '../../service/staff-api.service';
-import { ToastService } from '../../../../core/services/toast.service';
+import { ToastrService } from '../../../../core/services/toast.service';
 
 @Component({
   selector: 'app-add-staff',
@@ -18,10 +18,9 @@ export class AddStaff implements OnInit {
   private readonly router = inject(Router);
   private readonly staffApiService = inject(StaffAPIService);
   private readonly sessionService = inject(SessionService);
-  private readonly toast = inject(ToastService);
+  private readonly toastrService: ToastrService = inject(ToastrService);
 
-  /** Filled from the route /admin/staff/edit/:staffID. Empty means "add" mode. */
-  readonly staffID = input<string>();
+  readonly staffID = signal<string | null>(null);
   readonly isEdit = signal(false);
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -40,31 +39,31 @@ export class AddStaff implements OnInit {
   });
 
   ngOnInit(): void {
-    const id = Number(this.staffID());
-    if (!id) return;
-
-    this.isEdit.set(true);
-    // In edit mode the password is optional: empty keeps the current one.
-    this.staffForm.controls.password.setValidators([Validators.minLength(8)]);
-    this.staffForm.controls.password.updateValueAndValidity();
-
-    // The list page passes the staff it already fetched; on a page refresh we fetch it here.
-    const passed = history.state?.staff as StaffDTO | undefined;
-    if (passed && Number(passed.staffID) === id) {
-      this.prefill(passed);
-      return;
+    const staffID = this.sessionService.getStaffID();
+    if (staffID) {
+      this.staffID.set(staffID);
+      this.isEdit.set(true);
+      this.fetchStaffByID(staffID);
     }
 
+    if (this.isEdit()) {
+      this.staffForm.controls.password.clearValidators();
+      this.staffForm.controls.password.updateValueAndValidity();
+    }
+  }
+
+  fetchStaffByID(staffID: string) {
     this.loading.set(true);
-    this.staffApiService.getStaffById(id).subscribe({
+
+    this.staffApiService.getStaffById(Number(staffID)).subscribe({
       next: (res: any) => {
         this.loading.set(false);
-        if (res?.success === false || !res?.data) {
-          this.toast.error(res?.message ?? 'Unable to load staff details.');
-          this.router.navigate(['/admin/staff']);
-          return;
+        if (res.success === true) {
+          this.prefill(res.data);
         }
-        this.prefill(res.data);
+        else{
+          this.toastrService.showError(res.message , "Error Message")
+        }
       },
       error: () => {
         this.loading.set(false);
@@ -99,17 +98,34 @@ export class AddStaff implements OnInit {
   }
 
   save(): void {
+    console.log("passed")
     const dob = this.staffForm.controls.dateOfBirth;
     if (dob.value && dob.value >= this.today) dob.setErrors({ futureDate: true });
 
     if (this.staffForm.invalid) {
       this.staffForm.markAllAsTouched();
+      const fields = [
+        ['name', 'Name'],
+        ['userName', 'Username'],
+        ['phoneNumber', 'Phone number'],
+        ['email', 'Email'],
+        ['dateOfBirth', 'Date of birth'],
+        ['hospitalName', 'Hospital name'],
+        ['branchName', 'Branch name'],
+        ['city', 'City'],
+        ['password', 'Password'],
+      ] as const;
+      const invalidField = fields.find(([controlName]) => this.staffForm.controls[controlName].invalid);
+
+      if (invalidField) {
+        this.toastrService.showError(`${invalidField[1]}: ${this.fieldError(invalidField[0]) ?? 'Please check this field.'}`);
+      }
       return;
     }
 
     const admin = this.sessionService.loggedInUser();
     if (!admin) {
-      this.toast.error('Unable to identify the logged-in admin.');
+      this.toastrService.showError('Unable to identify the logged-in admin.');
       return;
     }
 
@@ -125,7 +141,7 @@ export class AddStaff implements OnInit {
 
     if (this.isEdit()) {
       staff.staffID = Number(this.staffID());
-      if (!formValue.password) staff.password = null as any; // keep current password
+      staff.password = null as any;
     }
 
     const request$ = this.isEdit()
@@ -133,17 +149,19 @@ export class AddStaff implements OnInit {
       : this.staffApiService.addStaff(staff);
 
     request$.subscribe({
-      next: (response: any) => {
+      next: (res: any) => {
         this.saving.set(false);
-        if (response?.success === false) {
-          this.toast.error(response.message ?? 'Unable to save staff.');
-          return;
+        if (res?.success === true) {
+          this.toastrService.showSuccess(res?.message);
+          this.sessionService.removeStaffID();
+          this.staffForm.reset();
+          this.router.navigate(['/admin/staff']);
         }
-        this.toast.success(response?.message ?? (this.isEdit() ? 'Staff updated successfully' : 'Staff created successfully'));
-        this.router.navigate(['/admin/staff']);
       },
-      // APIService already shows an error toast for failed requests.
-      error: () => this.saving.set(false),
+      error: (res: any) => {
+        this.toastrService.showError(res.message ?? "Error while Creating/Updating staff", "Error Message")
+        this.saving.set(false)
+      }
     });
   }
 }

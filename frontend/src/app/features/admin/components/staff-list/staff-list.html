@@ -4,7 +4,7 @@
       <p class="data-eyebrow">Administration</p>
       <h1>Staff</h1>
     </div>
-    <a class="btn data-primary-action" routerLink="/admin/staff/new">
+    <a class="btn data-primary-action" routerLink="/admin/staff/new" (click)="clearStaffID()">
       <span aria-hidden="true">+</span>
       Add staff
     </a>
@@ -45,7 +45,7 @@
         <h2>No staff found</h2>
         <p>{{ searchText ? 'Try a different search term.' : 'Add your first staff member to get started.' }}</p>
         @if (!searchText) {
-          <a class="btn data-primary-action" routerLink="/admin/staff/new">Add staff</a>
+          <a class="btn data-primary-action" routerLink="/admin/staff/new" (click)="clearStaffID()">Add staff</a>
         }
       </div>
     } @else {
@@ -65,9 +65,7 @@
             @for (staffMember of staff(); track staffMember.staffID) {
               <tr class="clickable-row" tabindex="0" role="link"
                 [attr.aria-label]="'Edit ' + staffMember.name"
-                [class.is-opening]="openingStaffID === staffMember.staffID"
-                (click)="openStaff(staffMember.staffID)"
-                (keydown.enter)="openStaff(staffMember.staffID)">
+                (click)="editStaff(staffMember.staffID)">
                 <td data-label="Name">
                   <div class="staff-name-cell">
                     <span class="staff-avatar" aria-hidden="true">{{ staffMember.name.charAt(0).toUpperCase() }}</span>
@@ -98,7 +96,7 @@
 
       @if (staff().length > 0 && staff().length < totalRecords) {
         <div class="data-load-more">
-          <button class="btn ghost" type="button" (click)="fetchAllStaff($event)" [disabled]="loadStaffData || staffLoader">
+          <button class="btn ghost" type="button" (click)="fetchAllStaff($event)" [disabled]="staffLoader">
             {{ staffLoader ? 'Loading...' : 'Load more' }}
           </button>
         </div>
