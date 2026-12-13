@@ -10,10 +10,6 @@
     </a>
   </div>
 
-  @if (error(); as message) {
-    <div class="error data-error" role="alert">{{ message }}</div>
-  }
-
   <section class="data-panel" aria-label="Staff records">
     <div class="data-toolbar">
       <form class="data-search" (ngSubmit)="onSearch()">
@@ -29,8 +25,8 @@
       </form>
 
       <div class="data-record-count">
-        <strong>{{ staff().length }}</strong>
-        <span>{{ staff().length === 1 ? 'staff member' : 'staff members' }}</span>
+        <strong>{{ totalRecords }}</strong>
+        <span>{{ totalRecords === 1 ? 'staff member' : 'staff members' }}</span>
       </div>
     </div>
 
@@ -60,20 +56,39 @@
               <th>Name</th>
               <th>Email</th>
               <th>Phone number</th>
+              <th>Date of birth</th>
+              <th>Hospital</th>
               <th>Role</th>
             </tr>
           </thead>
           <tbody>
-            @for (staffMember of staff(); track staffMember.userID) {
-              <tr>
+            @for (staffMember of staff(); track staffMember.staffID) {
+              <tr class="clickable-row" tabindex="0" role="link"
+                [attr.aria-label]="'Edit ' + staffMember.name"
+                [class.is-opening]="openingStaffID === staffMember.staffID"
+                (click)="openStaff(staffMember.staffID)"
+                (keydown.enter)="openStaff(staffMember.staffID)">
                 <td data-label="Name">
                   <div class="staff-name-cell">
                     <span class="staff-avatar" aria-hidden="true">{{ staffMember.name.charAt(0).toUpperCase() }}</span>
                     <strong>{{ staffMember.name }}</strong>
                   </div>
                 </td>
-                <td data-label="Email"><a href="mailto:{{ staffMember.email }}">{{ staffMember.email }}</a></td>
-                <td data-label="Phone number"><a href="tel:{{ staffMember.phoneNumber }}">{{ staffMember.phoneNumber }}</a></td>
+                <td data-label="Email"><a (click)="$event.stopPropagation()" href="mailto:{{ staffMember.email }}">{{ staffMember.email }}</a></td>
+                <td data-label="Phone number"><a (click)="$event.stopPropagation()" href="tel:{{ staffMember.phoneNumber }}">{{ staffMember.phoneNumber }}</a></td>
+                <td data-label="Date of birth">{{ staffMember.dateOfBirth ? (staffMember.dateOfBirth | date: 'dd MMM yyyy') : '—' }}</td>
+                <td data-label="Hospital">
+                  @if (staffMember.hospitalName) {
+                    <div class="hospital-cell">
+                      <span>{{ staffMember.hospitalName }}</span>
+                      @if (staffMember.branchName) {
+                        <small>{{ staffMember.branchName }}</small>
+                      }
+                    </div>
+                  } @else {
+                    —
+                  }
+                </td>
                 <td data-label="Role"><span class="data-status">{{ staffMember.role }}</span></td>
               </tr>
             }
