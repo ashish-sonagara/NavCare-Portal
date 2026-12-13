@@ -17,10 +17,16 @@ public interface StaffDAO extends JpaRepository<Staff, Integer> {
     Optional<Staff> findByPhoneNumber(String phoneNumber);
     Optional<Staff> findByEmail(String email);
 
+    // All staff that belong to one admin (uses the admin_id foreign key).
+    Page<Staff> findByAdmin_AdminID(Integer adminID, Pageable pageable);
+
     @Query("""
         SELECT s FROM Staff s
-        WHERE LOWER(s.name) LIKE LOWER(CONCAT('%', :searchText, '%'))
+        WHERE s.admin.adminID = :adminID
+          AND (LOWER(s.name) LIKE LOWER(CONCAT('%', :searchText, '%'))
            OR LOWER(s.userName) LIKE LOWER(CONCAT('%', :searchText, '%'))
+           OR LOWER(s.email) LIKE LOWER(CONCAT('%', :searchText, '%'))
+           OR s.phoneNumber LIKE CONCAT('%', :searchText, '%'))
         """)
-    Page<Staff> searchStaffs(@Param("searchText") String searchText, Pageable pageable);
+    Page<Staff> searchStaffs(@Param("adminID") Integer adminID, @Param("searchText") String searchText, Pageable pageable);
 }
