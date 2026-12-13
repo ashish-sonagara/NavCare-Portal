@@ -1,1 +1,71 @@
-<p>add-staff works!</p>
+<main class="data-page">
+  <div class="data-page-header">
+    <div>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a routerLink="/admin/staff">Staff</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ isEdit() ? 'Edit' : 'New' }}</span>
+      </nav>
+      <h1>{{ isEdit() ? 'Edit staff member' : 'Add staff member' }}</h1>
+    </div>
+    <a class="btn ghost data-primary-action" routerLink="/admin/staff">
+      <span aria-hidden="true">&larr;</span>
+      Back to staff list
+    </a>
+  </div>
+
+  <div class="form-body">
+    <form class="form-card" [class.is-loading]="loading()" [attr.aria-busy]="loading()" [formGroup]="staffForm" (ngSubmit)="save()" novalidate>
+      <section class="form-section">
+        <div class="section-intro">
+          <h2>Personal details</h2>
+          <p>Who this staff member is, how to reach them, and where they work.</p>
+        </div>
+        <div class="section-fields">
+          <app-input class="span-2" label="Full name" placeholder="e.g. Priya Shah" autocomplete="name"
+            formControlName="name" [error]="fieldError('name')" />
+
+          <app-input label="Phone number" type="tel" placeholder="10-digit phone number"
+            autocomplete="tel" formControlName="phoneNumber" [error]="fieldError('phoneNumber')" />
+
+          <app-input label="Email" type="email" placeholder="staff@example.com"
+            autocomplete="email" formControlName="email" [error]="fieldError('email')" />
+
+          <app-input label="Date of birth" type="date" autocomplete="bday"
+            formControlName="dateOfBirth" [error]="fieldError('dateOfBirth')" />
+
+          <app-input label="City" placeholder="e.g. Ahmedabad" autocomplete="address-level2"
+            formControlName="city" [error]="fieldError('city')" />
+
+          <app-input label="Hospital name" placeholder="e.g. City Care Hospital" autocomplete="organization"
+            formControlName="hospitalName" [error]="fieldError('hospitalName')" />
+
+          <app-input label="Branch name (optional)" placeholder="e.g. Satellite" autocomplete="off"
+            formControlName="branchName" />
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="section-intro">
+          <h2>Login credentials</h2>
+          <p>The staff member signs in with these. Share the password with them securely.</p>
+        </div>
+        <div class="section-fields">
+          <app-input label="Username" placeholder="Enter username" autocomplete="off"
+            formControlName="userName" [error]="fieldError('userName')" />
+
+          <app-input [label]="isEdit() ? 'New password (optional)' : 'Password'" type="password"
+            [placeholder]="isEdit() ? 'Leave empty to keep current' : 'At least 8 characters'"
+            autocomplete="new-password" formControlName="password" [error]="fieldError('password')" />
+        </div>
+      </section>
+
+      <div class="form-footer">
+        <a class="btn ghost" routerLink="/admin/staff">Cancel</a>
+        <button class="btn" type="submit" [disabled]="saving() || loading()">
+          {{ saving() ? 'Saving...' : (isEdit() ? 'Update staff' : 'Save staff') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</main>

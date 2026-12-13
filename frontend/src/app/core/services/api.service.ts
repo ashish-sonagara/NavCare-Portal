@@ -3,15 +3,20 @@ import { inject, Injectable } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../environment';
+import { ToastService } from './toast.service';
 
 @Injectable({ providedIn: 'root' })
 export class APIService {
   private readonly http = inject(HttpClient);
+  private readonly toast = inject(ToastService);
 
-  formatErrors(error: any) {
-    alert(`Unable to process request. Error-[${error.status}]`);
+  // Arrow function so `this` still works when passed to catchError.
+  formatErrors = (error: any) => {
+    const message = error?.error?.message
+      ?? (error?.status === 0 ? 'Cannot reach the server.' : `Unable to process request (error ${error?.status}).`);
+    this.toast.error(message);
     return throwError(() => error.error);
-  }
+  };
 
   post<T>(path: string, body: object): Observable<T> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });

@@ -1,86 +1,296 @@
 <main class="about-page">
-  <section class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow">Healthcare, made clear</p>
-      <h1>Welcome to NavCare Portal</h1>
-      <p>
-        NavCare helps family members quickly find the right hospital, monitor emergencies,
-        and stay informed about patient care, required funds, and ward details. Designed for
-        urgent situations, it bridges the gap between hospital staff and patient families—all
-        in one simple platform.
-      </p>
-      <button class="details-button" type="button">Detailed Info</button>
-    </div>
 
-    <div class="hero-art" aria-label="Healthcare portal illustration">
-      <svg viewBox="0 0 420 280" role="img">
-        <circle cx="210" cy="140" r="122" fill="#edf8f3" />
-        <rect x="102" y="72" width="216" height="142" rx="12" fill="#fff" stroke="#d6e7df" stroke-width="5" />
-        <rect x="124" y="94" width="172" height="98" rx="5" fill="#f8fcfa" />
-        <path d="M124 176h172" stroke="#76cbb0" stroke-width="9" stroke-linecap="round" />
-        <path d="M154 131v42M188 118v55M222 143v30M256 108v65" stroke="#79a2b9" stroke-width="8" stroke-linecap="round" />
-        <circle cx="210" cy="118" r="38" fill="#e8f4ff" />
-        <path d="M210 96v44M188 118h44" stroke="#39a57a" stroke-width="9" stroke-linecap="round" />
-        <rect x="82" y="216" width="256" height="18" rx="9" fill="#d8e8e2" />
-        <rect x="150" y="232" width="120" height="12" rx="6" fill="#9fc2b4" />
-        <circle cx="310" cy="87" r="28" fill="#ffd9b8" />
-        <path d="M297 87h26M310 74v26" stroke="#ef8a55" stroke-width="6" stroke-linecap="round" />
-        <rect x="54" y="105" width="42" height="64" rx="6" fill="#fff" stroke="#bcd9cc" stroke-width="4" />
-        <path d="M75 119v36M63 137h24" stroke="#56b996" stroke-width="5" stroke-linecap="round" />
-      </svg>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> Emergency care, made findable</p>
+        <h1>The right patient.<br /><span class="accent">The right branch.</span><br />No time lost.</h1>
+        <p class="lead">
+          When an accident patient is taken to one branch of a multi-location hospital, families often
+          rush to another. NavCare lets hospital staff log the patient on arrival and send the family
+          one secure link with live status and directions to the exact branch.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-lg" [routerLink]="primaryAction().link">{{ primaryAction().label }}</a>
+          <button class="btn ghost btn-lg" type="button" (click)="scrollTo('problem')">Why NavCare?</button>
+        </div>
+        <ul class="hero-tags" aria-label="Key facts">
+          <li>3 roles</li>
+          <li>1 secure link per patient</li>
+          <li>Opens straight in Google Maps</li>
+        </ul>
+      </div>
+
+      <!-- Illustration: two branches, the family is routed to the right one -->
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 440 360">
+          <defs>
+            <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+              <path d="M22 0H0V22" fill="none" stroke="#d9ebe3" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect x="10" y="10" width="420" height="340" rx="24" fill="#f4fbf8" />
+          <rect x="10" y="10" width="420" height="340" rx="24" fill="url(#grid)" />
+
+          <!-- wrong route (faded, crossed) -->
+          <path class="route-wrong" d="M80 290 C 120 220, 120 160, 110 100" />
+          <g transform="translate(110 92)">
+            <circle r="26" fill="#fff" stroke="#e7c9c5" stroke-width="3" />
+            <path d="M-9 -9 9 9M9 -9-9 9" stroke="#c6584f" stroke-width="4" stroke-linecap="round" />
+          </g>
+          <text x="58" y="56" class="map-label muted">Main branch</text>
+
+          <!-- right route (animated) -->
+          <path class="route-right" d="M80 290 C 170 300, 240 250, 330 150" />
+          <g class="pin" transform="translate(330 118)">
+            <path d="M0 34C-18 14-24 4-24-8a24 24 0 0 1 48 0c0 12-6 22-24 42Z" fill="#278c68" />
+            <circle cy="-8" r="13" fill="#fff" />
+            <path d="M0-15v14M-7-8h14" stroke="#278c68" stroke-width="4" stroke-linecap="round" />
+          </g>
+          <text x="282" y="196" class="map-label">Patient is here</text>
+
+          <!-- family -->
+          <g transform="translate(80 290)">
+            <circle r="16" fill="#ffd9b8" />
+            <circle r="16" class="ping" fill="none" stroke="#ef8a55" stroke-width="3" />
+          </g>
+          <text x="40" y="330" class="map-label">Family</text>
+
+          <!-- phone card -->
+          <g class="phone" transform="translate(250 230)">
+            <rect width="150" height="96" rx="14" fill="#fff" stroke="#cfe3da" stroke-width="2" />
+            <rect x="12" y="12" width="54" height="10" rx="5" fill="#dcefe7" />
+            <rect x="12" y="30" width="96" height="8" rx="4" fill="#e7efeb" />
+            <rect x="12" y="44" width="70" height="8" rx="4" fill="#e7efeb" />
+            <rect x="12" y="64" width="126" height="22" rx="8" fill="#278c68" />
+            <text x="75" y="79" text-anchor="middle" class="phone-btn">Get navigation</text>
+          </g>
+        </svg>
+      </div>
     </div>
   </section>
 
-  <section class="feature-grid" aria-label="NavCare features">
-    <article class="feature-card">
-      <div class="card-icon patient-icon" aria-hidden="true">+</div>
-      <h2>Getting Patient Details</h2>
-      <p>Access essential patient information quickly and securely.</p>
-    </article>
+  <!-- PROBLEM -->
+  <section id="problem" class="section">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker">Why it was needed</p>
+        <h2>One hospital name. Several branches. One wrong guess.</h2>
+        <p>Large hospitals run many branches across a city. In an emergency, that turns a simple question
+          — "where is my family member?" — into a costly one.</p>
+      </header>
 
-    <article class="feature-card">
-      <div class="card-icon database-icon" aria-hidden="true">↥</div>
-      <h2>Upload Details to Database</h2>
-      <p>Keep medical and ward information organized and up to date.</p>
-    </article>
+      <div class="problem-grid">
+        <article class="problem-card reveal">
+          <div class="problem-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /></svg>
+          </div>
+          <h3>Wrong branch</h3>
+          <p>Ambulances go to the nearest branch. Families go to the branch they know. They are often not the same.</p>
+        </article>
+        <article class="problem-card reveal">
+          <div class="problem-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+          </div>
+          <h3>Lost minutes</h3>
+          <p>Every extra trip and phone call delays the family when consent or decisions may be needed.</p>
+        </article>
+        <article class="problem-card reveal">
+          <div class="problem-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M8 10h8M8 14h5m-9 6 2.5-3H18a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14Z" /></svg>
+          </div>
+          <h3>Unclear updates</h3>
+          <p>Status passes by word of mouth: incomplete, inconsistent and hard to check.</p>
+        </article>
+      </div>
 
-    <article class="feature-card">
-      <div class="card-icon family-icon" aria-hidden="true">⌂</div>
-      <h2>Family Patient Access</h2>
-      <p>Families can view patient updates using the secure portal.</p>
-    </article>
+      <!-- Before / after -->
+      <div class="compare reveal">
+        <div class="compare-toggle" role="group" aria-label="Compare the journey">
+          <button type="button" [class.active]="storyMode() === 'without'" [attr.aria-pressed]="storyMode() === 'without'"
+            (click)="storyMode.set('without')">Without NavCare</button>
+          <button type="button" [class.active]="storyMode() === 'with'" [attr.aria-pressed]="storyMode() === 'with'"
+            (click)="storyMode.set('with')">With NavCare</button>
+        </div>
 
-    <article class="feature-card">
-      <div class="card-icon hospital-icon" aria-hidden="true">✚</div>
-      <h2>Hospital Navigation</h2>
-      <p>Find departments, wards, and hospital services with ease.</p>
-    </article>
+        <ol class="timeline" [class.good]="storyMode() === 'with'" aria-live="polite">
+          @for (item of story[storyMode()]; track item.time; let i = $index) {
+            <li [style.animation-delay.ms]="i * 90">
+              <span class="dot" aria-hidden="true">{{ i + 1 }}</span>
+              <strong>{{ item.time }}</strong>
+              <p>{{ item.text }}</p>
+            </li>
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="section tinted">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker">How it works</p>
+        <h2>From arrival to the right door in four steps</h2>
+      </header>
+
+      <div class="stepper reveal">
+        <ol class="step-list">
+          @for (step of steps; track step.title; let i = $index) {
+            <li>
+              <button type="button" class="step-btn" [class.active]="activeStep() === i" [class.done]="i < activeStep()"
+                [attr.aria-current]="activeStep() === i ? 'step' : null" (click)="activeStep.set(i)">
+                <span class="step-num">{{ i + 1 }}</span>
+                <span class="step-name">{{ step.short }}</span>
+              </button>
+            </li>
+          }
+        </ol>
+
+        <div class="step-panel" aria-live="polite">
+          @let step = currentStep();
+          <div class="step-body">
+            <p class="step-count">Step {{ activeStep() + 1 }} of {{ steps.length }}</p>
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.text }}</p>
+            <ul class="checks">
+              @for (point of step.points; track point) { <li>{{ point }}</li> }
+            </ul>
+          </div>
+          <div class="step-nav">
+            <button type="button" class="btn ghost" [disabled]="activeStep() === 0" (click)="activeStep.set(activeStep() - 1)">Back</button>
+            <button type="button" class="btn" [disabled]="activeStep() === steps.length - 1" (click)="activeStep.set(activeStep() + 1)">Next step</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <section class="section">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker">Who uses it</p>
+        <h2>Three roles, each seeing only what they need</h2>
+      </header>
+
+      <div class="roles reveal">
+        <div class="role-tabs" role="tablist" aria-label="Roles">
+          @for (key of roleKeys; track key; let i = $index) {
+            <button type="button" role="tab" [id]="'tab-' + key" [attr.aria-controls]="'panel-role'"
+              [attr.aria-selected]="activeRole() === key" [attr.tabindex]="activeRole() === key ? 0 : -1"
+              [class.active]="activeRole() === key" (click)="activeRole.set(key)" (keydown)="onRoleKey($event, i)">
+              {{ roles[key].label }}
+            </button>
+          }
+        </div>
+        @let role = roles[activeRole()];
+        <div class="role-panel" role="tabpanel" id="panel-role" [attr.aria-labelledby]="'tab-' + activeRole()">
+          <div>
+            <h3>{{ role.title }}</h3>
+            <p>{{ role.text }}</p>
+          </div>
+          <ul class="checks">
+            @for (item of role.can; track item) { <li>{{ item }}</li> }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section tinted">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker">What's inside</p>
+        <h2>Built for the first hour after an accident</h2>
+      </header>
+      <div class="feature-grid">
+        <article class="feature-card reveal">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4" /></svg></div>
+          <h3>Structured intake</h3>
+          <p>Condition, surgery need, ward, bed and family contact captured the same way every time.</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" /></svg></div>
+          <h3>Secure family link</h3>
+          <p>One private link per patient, shared on WhatsApp. No account or app needed.</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg></div>
+          <h3>Live status</h3>
+          <p>Stable, serious, critical, recovering: families see the latest update from staff.</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 19-9-9 19-2-8-8-2Z" /></svg></div>
+          <h3>Branch navigation</h3>
+          <p>"Get navigation" opens Google Maps to the exact branch, not just the hospital name.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECURITY + STACK -->
+  <section class="section">
+    <div class="wrap split">
+      <div class="reveal">
+        <p class="kicker">Privacy by design</p>
+        <h2>Medical details stay with the right people</h2>
+        <ul class="checks roomy">
+          <li><strong>Role-based access:</strong> Admin, Staff and Family each have their own view.</li>
+          <li><strong>Ownership checks:</strong> staff reach only patients they registered; admins only their own staff.</li>
+          <li><strong>Hashed passwords</strong> with BCrypt; JWT-based sign-in.</li>
+          <li><strong>One patient per link:</strong> a family link never shows anyone else.</li>
+        </ul>
+      </div>
+      <div class="stack reveal">
+        <p class="kicker">Built with</p>
+        <ul class="stack-list">
+          <li><span>Angular 21</span><small>Frontend</small></li>
+          <li><span>Spring Boot</span><small>REST API</small></li>
+          <li><span>MySQL</span><small>Database</small></li>
+          <li><span>JWT</span><small>Authentication</small></li>
+          <li><span>WhatsApp</span><small>Link sharing</small></li>
+          <li><span>Google Maps</span><small>Navigation</small></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section tinted">
+    <div class="wrap narrow">
+      <header class="section-head reveal">
+        <p class="kicker">Questions</p>
+        <h2>Common questions</h2>
+      </header>
+      <div class="faq reveal">
+        @for (item of faqs; track item.q) {
+          <details>
+            <summary>{{ item.q }}</summary>
+            <p>{{ item.a }}</p>
+          </details>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="wrap cta-inner reveal">
+      <div>
+        <h2>Every minute matters. Start where you are.</h2>
+        <p>Pick up from your role in NavCare.</p>
+      </div>
+      <a class="btn btn-lg btn-light" [routerLink]="primaryAction().link">{{ primaryAction().label }} &rarr;</a>
+    </div>
   </section>
 
   <footer class="about-footer">
-    <div>
-      <h2>News &amp; Media</h2>
-      <a href="#">News</a>
-      <a href="#">Events</a>
-      <a href="#">Gallery</a>
-      <a href="#">Certifications</a>
-      <a href="#">Career</a>
-    </div>
-    <div>
-      <h2>Specialities</h2>
-      <a href="#">Clinics</a>
-      <a href="#">Critical Care &amp; Emergency</a>
-      <a href="#">Cardiac Health</a>
-      <a href="#">Cancer Care</a>
-      <a href="#">Genetics</a>
-    </div>
-    <div>
-      <h2>Care Services</h2>
-      <a href="#">Liver Care</a>
-      <a href="#">Neuro Science</a>
-      <a href="#">Orthopaedics</a>
-      <a href="#">Paediatrics</a>
-      <a href="#">Physiology</a>
+    <div class="wrap">
+      <strong>NavCare</strong>
+      <span>Connecting hospital staff and families when it matters most.</span>
     </div>
   </footer>
 </main>
