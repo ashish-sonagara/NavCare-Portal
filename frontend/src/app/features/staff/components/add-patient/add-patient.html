@@ -1,0 +1,144 @@
+<main class="data-page">
+  <div class="data-page-header">
+    <div>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a routerLink="/staff/patients">Patients</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ isEdit() ? 'Edit' : 'New' }}</span>
+      </nav>
+      <h1>{{ isEdit() ? 'Edit patient' : 'Register patient' }}</h1>
+    </div>
+    <a class="btn ghost data-primary-action" routerLink="/staff/patients">
+      <span aria-hidden="true">&larr;</span>
+      Back to patients
+    </a>
+  </div>
+
+  <div class="form-body">
+    <form class="form-card" [class.is-loading]="loading()" [attr.aria-busy]="loading()"
+      [formGroup]="patientForm" (ngSubmit)="save()" novalidate>
+
+      <section class="form-section">
+        <div class="section-intro">
+          <h2>Patient details</h2>
+          <p>Who arrived. The phone number is optional, since the patient may not be able to give it.</p>
+        </div>
+        <div class="section-fields">
+          <app-input class="span-2" label="Full name" placeholder="e.g. Rahul Mehta"
+            formControlName="patientName" [error]="fieldError('patientName')" />
+
+          <app-input label="Age" type="number" placeholder="e.g. 34"
+            formControlName="age" [error]="fieldError('age')" />
+
+          <label class="field">
+            <span>Gender</span>
+            <select formControlName="gender">
+              <option value="" disabled>Select gender</option>
+              @for (g of genders; track g) { <option [value]="g">{{ g }}</option> }
+            </select>
+            @if (fieldError('gender'); as e) { <small class="error-text" role="alert">{{ e }}</small> }
+          </label>
+
+          <app-input class="span-2" label="Patient phone (optional)" type="tel" placeholder="10-digit phone number"
+            formControlName="phoneNumber" [error]="fieldError('phoneNumber')" />
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="section-intro">
+          <h2>Medical status</h2>
+          <p>The family sees the condition and location, so keep these up to date.</p>
+        </div>
+        <div class="section-fields">
+          <label class="field">
+            <span>Current condition</span>
+            <select formControlName="currentCondition">
+              <option value="" disabled>Select condition</option>
+              @for (c of conditions; track c) { <option [value]="c">{{ c }}</option> }
+            </select>
+            @if (fieldError('currentCondition'); as e) { <small class="error-text" role="alert">{{ e }}</small> }
+          </label>
+
+          <label class="check">
+            <input type="checkbox" formControlName="surgeryRequired" />
+            Surgery required
+          </label>
+
+          <app-input label="Ward (optional)" placeholder="e.g. ICU-2" formControlName="ward" />
+
+          <app-input label="Bed number (optional)" placeholder="e.g. 14" formControlName="bedNumber" />
+
+          <label class="field span-2">
+            <span>Injury description <span class="field-hint">(optional)</span></span>
+            <textarea formControlName="injuryDescription" placeholder="What happened and the visible injuries"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="section-intro">
+          <h2>Family contact</h2>
+          <p>The person who receives the secure link to follow this patient.</p>
+        </div>
+        <div class="section-fields">
+          <app-input label="Contact name" placeholder="e.g. Neha Mehta"
+            formControlName="familyContactName" [error]="fieldError('familyContactName')" />
+
+          <app-input label="Contact phone" type="tel" placeholder="10-digit phone number"
+            formControlName="familyContactPhone" [error]="fieldError('familyContactPhone')" />
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="section-intro">
+          <h2>Hospital details</h2>
+          <p>Where the patient is. The family gets a "Get navigation" button that opens this link in Google Maps.</p>
+        </div>
+        <div class="section-fields">
+          <app-input label="Hospital name" placeholder="e.g. City Care Hospital"
+            formControlName="hospitalName" [error]="fieldError('hospitalName')" />
+
+          <app-input label="Branch (optional)" placeholder="e.g. Satellite"
+            formControlName="branchName" />
+
+          <div class="field span-2">
+            <span>Google Maps link <span class="field-hint">(optional)</span></span>
+
+            @if (editingLink()) {
+              <input type="url" formControlName="navigationLink" (blur)="collapseLink()"
+                placeholder="Paste the branch's Google Maps link" />
+              @if (fieldError('navigationLink'); as e) {
+                <small class="error-text" role="alert">{{ e }}</small>
+              } @else {
+                <small class="field-hint">In Google Maps: open the branch, tap Share, then Copy link.</small>
+              }
+            } @else {
+              <div class="link-chip">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+                </svg>
+                <span class="link-text" [title]="patientForm.controls.navigationLink.value">
+                  {{ patientForm.controls.navigationLink.value | shortLink }}
+                </span>
+                <a class="link-action" [href]="patientForm.controls.navigationLink.value" target="_blank" rel="noopener">Open &#8599;</a>
+                <button type="button" class="link-action" (click)="editingLink.set(true)">Change</button>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <div class="form-footer">
+        @if (isEdit()) {
+          <button class="btn danger footer-spacer" type="button" (click)="deletePatient()" [disabled]="deleting() || saving()">
+            {{ deleting() ? 'Deleting...' : 'Delete patient' }}
+          </button>
+        }
+        <a class="btn ghost" routerLink="/staff/patients">Cancel</a>
+        <button class="btn" type="submit" [disabled]="saving() || loading() || deleting()">
+          {{ saving() ? 'Saving...' : (isEdit() ? 'Update patient' : 'Save patient') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</main>
