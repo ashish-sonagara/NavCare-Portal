@@ -1,5 +1,8 @@
 package com.navcare.dto;
 
+import java.time.LocalDate;
+import jakarta.validation.constraints.Past;
+
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -35,8 +38,21 @@ public class StaffDTO {
     @Email(message = "Invalid email format")
     private String email;
 
+    @NotNull(message = "Date of birth is required")
+    @Past(message = "Date of birth must be in the past")
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate dateOfBirth;
+
+    @NotBlank(message = "Hospital name is required")
+    private String hospitalName;
+
+    private String branchName; // optional
+
+    @NotBlank(message = "City is required")
+    private String city;
+
     @JsonInclude(JsonInclude.Include.NON_NULL)  // JSON field is omitted when password is null
-    @NotBlank(message = "Password is required")
+    // Required when creating (checked in AdminService.createStaff); optional when updating.
     @Size(min = 8, message = "Password must contain at least 8 characters")
     private String password;
 

@@ -23,6 +23,9 @@ public class SecurityConfig {
          .authorizeHttpRequests(auth -> auth
             .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
             .requestMatchers("/authentication/**").permitAll()
+            .requestMatchers("/error").permitAll()
+            .requestMatchers("/admin/**").permitAll()
+            .requestMatchers("/staff/**").permitAll() // TODO: lock down with JWT
             .anyRequest().authenticated())
          .httpBasic(Customizer.withDefaults());
 
