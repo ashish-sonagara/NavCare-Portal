@@ -6,6 +6,10 @@ export class StaffDTO {
   userName: string;
   phoneNumber: string;
   email: string;
+  dateOfBirth: string; // yyyy-MM-dd
+  hospitalName: string;
+  branchName?: string | null;
+  city: string;
   password: string;
   role: Role;
   adminID: number;
@@ -17,6 +21,10 @@ export class StaffDTO {
     this.userName = '';
     this.phoneNumber = '';
     this.email = '';
+    this.dateOfBirth = '';
+    this.hospitalName = '';
+    this.branchName = null;
+    this.city = '';
     this.password = null as any;
     this.role = Role.STAFF;
     this.adminID = null as any;
