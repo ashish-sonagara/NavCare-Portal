@@ -42,6 +42,7 @@ export class AddPatient implements OnInit {
     injuryDescription: [''],
     familyContactName: ['', [Validators.required]],
     familyContactPhone: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
+    familyEmail: ['', [Validators.email]],
     hospitalName: ['', [Validators.required]],
     branchName: [''],
     navigationLink: ['', [Validators.pattern(/^https?:\/\/\S+$/)]],
@@ -96,6 +97,7 @@ export class AddPatient implements OnInit {
       injuryDescription: p.injuryDescription ?? '',
       familyContactName: p.familyContactName ?? '',
       familyContactPhone: p.familyContactPhone ?? '',
+      familyEmail: p.familyEmail ?? '',
       hospitalName: p.hospitalName ?? '',
       branchName: p.branchName ?? '',
       navigationLink: p.navigationLink ?? '',
@@ -118,6 +120,7 @@ export class AddPatient implements OnInit {
     const control = this.patientForm.controls[controlName];
     if (!control.touched || !control.errors) return null;
     if (control.errors['required']) return 'This field is required';
+    if (control.errors['email']) return 'Enter a valid email address';
     if (control.errors['pattern']) {
       return controlName === 'navigationLink'
         ? 'Paste a full link starting with https://'
@@ -150,6 +153,7 @@ export class AddPatient implements OnInit {
       ward: v.ward.trim() || null,
       bedNumber: v.bedNumber.trim() || null,
       injuryDescription: v.injuryDescription.trim() || null,
+      familyEmail: v.familyEmail.trim(),
       hospitalName: v.hospitalName.trim(),
       branchName: v.branchName.trim() || null,
       navigationLink: v.navigationLink.trim() || null,

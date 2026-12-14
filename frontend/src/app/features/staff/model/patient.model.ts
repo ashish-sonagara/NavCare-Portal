@@ -23,7 +23,8 @@ export class PatientDTO {
   branchName: string | null;
   navigationLink: string | null;
   staffID: number;
-  admittedAt?: string; // dd/MM/yyyy HH:mm
+  admittedAt?: string;
+  familyEmail: string;
 
   constructor() {
     this.id = null as any;
@@ -42,5 +43,6 @@ export class PatientDTO {
     this.branchName = null;
     this.navigationLink = null;
     this.staffID = null as any;
+    this.familyEmail = '';
   }
 }
