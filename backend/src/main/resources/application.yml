@@ -6,6 +6,17 @@ spring:
     username: root
     password: Root@123
     driver-class-name: com.mysql.cj.jdbc.Driver
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${GMAIL_USERNAME:}
+    password: ${GMAIL_APP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
   jpa:
     open-in-view: false
     hibernate:
@@ -24,3 +35,18 @@ navcare:
     expiration-minutes: 480
   cors:
     allowed-origins: http://localhost:4200
+
+whatsapp:
+  api:
+    base-url: https://graph.facebook.com
+    version: ${WHATSAPP_API_VERSION:v27.0}
+
+  phone-number-id: "1494296523767110"
+  business-account-id: "2295411551856291"
+
+  access-token: ${WHATSAPP_ACCESS_TOKEN:}
+  # Must match an approved Meta template with no body parameters.
+  template-name: ${WHATSAPP_TEMPLATE_NAME:patient_added}
+  template-language: ${WHATSAPP_TEMPLATE_LANGUAGE:en_US}
+  # Family contact numbers are stored as 10-digit local numbers.
+  default-country-code: ${WHATSAPP_DEFAULT_COUNTRY_CODE:91}
