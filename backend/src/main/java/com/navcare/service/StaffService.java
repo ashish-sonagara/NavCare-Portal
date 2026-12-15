@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -30,6 +31,9 @@ public class StaffService {
 
    @Autowired
    private StaffDAO staffDAO;
+
+   @Autowired
+   private ApplicationEventPublisher eventPublisher;
 
    @Transactional(readOnly = true)
    public ApiResponse<PageResponse<PatientDTO>> fetchAllPatients(Integer staffID, Integer pageNo, Integer pageSize, String searchText) {
@@ -81,6 +85,10 @@ public class StaffService {
       patient.setAdmittedAt(new Date());
 
       patientDAO.save(patient);
+      eventPublisher.publishEvent(new PatientCreatedEvent(
+         patient.getFamilyContactPhone(),
+         patient.getFamilyEmail()
+      ));
 
       return new ApiResponse<>("Patient created successfully", null, HttpStatus.CREATED.value(), true);
    }
@@ -132,6 +140,7 @@ public class StaffService {
       patient.setInjuryDescription(blankToNull(request.getInjuryDescription()));
       patient.setFamilyContactName(request.getFamilyContactName().trim());
       patient.setFamilyContactPhone(request.getFamilyContactPhone());
+      patient.setFamilyEmail(request.getFamilyEmail().trim());
       patient.setHospitalName(request.getHospitalName().trim());
       patient.setBranchName(blankToNull(request.getBranchName()));
       patient.setNavigationLink(blankToNull(request.getNavigationLink()));
@@ -151,6 +160,7 @@ public class StaffService {
       dto.setInjuryDescription(patient.getInjuryDescription());
       dto.setFamilyContactName(patient.getFamilyContactName());
       dto.setFamilyContactPhone(patient.getFamilyContactPhone());
+      dto.setFamilyEmail(patient.getFamilyEmail());
       dto.setHospitalName(patient.getHospitalName());
       dto.setBranchName(patient.getBranchName());
       dto.setNavigationLink(patient.getNavigationLink());

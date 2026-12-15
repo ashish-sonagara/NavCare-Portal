@@ -40,6 +40,8 @@ public class Patient {
 
     private String familyContactPhone;
 
+    private String familyEmail;
+
     private String hospitalName;
 
     private String branchName; // optional
