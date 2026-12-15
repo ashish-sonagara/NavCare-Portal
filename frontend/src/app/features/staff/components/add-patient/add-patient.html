@@ -85,6 +85,9 @@
 
           <app-input label="Contact phone" type="tel" placeholder="10-digit phone number"
             formControlName="familyContactPhone" [error]="fieldError('familyContactPhone')" />
+
+          <app-input label="Family email (optional)" type="email" placeholder="family@example.com"
+            autocomplete="email" formControlName="familyEmail" [error]="fieldError('familyEmail')" />
         </div>
       </section>
 

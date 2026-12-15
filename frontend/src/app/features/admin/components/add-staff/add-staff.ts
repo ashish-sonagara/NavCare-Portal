@@ -98,7 +98,6 @@ export class AddStaff implements OnInit {
   }
 
   save(): void {
-    console.log("passed")
     const dob = this.staffForm.controls.dateOfBirth;
     if (dob.value && dob.value >= this.today) dob.setErrors({ futureDate: true });
 
