@@ -6,6 +6,7 @@ export class UserDTO {
   phoneNumber: string;
   email: string;
   role: Role;
+  token: string;
 
   constructor() {
     this.userID = null as any;
@@ -13,5 +14,6 @@ export class UserDTO {
     this.phoneNumber = '';
     this.email = '';
     this.role = null as any;
+    this.token = '';
   }
 }

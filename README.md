@@ -138,7 +138,7 @@ The paper describes the full design; the prototype covers the core of it.
 | Admin manages staff; staff manage only their own patients | Built |
 | BCrypt password hashing, input validation, paged search | Built |
 | Family panel showing the patient's details | **In progress** (component is a stub) |
-| JWT authentication and server-side authorization | **In progress** (`jjwt` and config exist, `/admin/**` and `/staff/**` are still open, and endpoints take `adminID` / `staffID` as request params) |
+| JWT authentication and server-side authorization | Built |
 | Secure expiring family link by email, plus one-time code | Design only |
 | Digital consent requests (Pending / Consented / Declined / Expired / Withdrawn) | Design only |
 | Per-update visibility flag for what the family may see | Design only |
@@ -149,13 +149,13 @@ The paper describes the full design; the prototype covers the core of it.
 
 This is a development prototype and **must not hold real patient data yet**.
 
-- Admin and staff endpoints are not yet protected by JWT. Identity is currently passed by the client.
+- Admin and staff endpoints need a JWT. The family page is public and can be opened by patient ID, so use made-up data only.
 - The default JWT secret and database password in `application.yml` are dev-only. Override with the `JWT_SECRET` environment variable and your own DB credentials.
 - The paper's own limitations apply: digital consent supplements, and does not replace, a hospital's formal consent process; production use needs legal, privacy and clinical review.
 
 ## Roadmap
 
-Wire up JWT end to end, build the family panel, email the secure patient link with expiry and OTP, add the consent workflow, audit logging, multilingual UI, and SMS/WhatsApp notifications (see Sections XVIII and XIV of the paper).
+Build the family panel, email the secure patient link with expiry and OTP, add the consent workflow, audit logging, multilingual UI, and SMS/WhatsApp notifications (see Sections XVIII and XIV of the paper).
 
 ## Authors
 

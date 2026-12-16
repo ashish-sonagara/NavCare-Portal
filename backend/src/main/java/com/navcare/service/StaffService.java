@@ -62,11 +62,16 @@ public class StaffService {
 
    @Transactional(readOnly = true)
    public ApiResponse<PatientDTO> getPatientById(Long patientID, Integer staffID) {
-      // No staffID = read-only family view opened from the emailed link; otherwise enforce ownership.
-      Optional<Patient> patientOPT = staffID == null
-         ? patientDAO.findById(patientID)
-         : findOwnedPatient(patientID, staffID);
+      return toPatientResponse(findOwnedPatient(patientID, staffID));
+   }
 
+   /** Read-only view opened from the family link, so there is no owner to check. */
+   @Transactional(readOnly = true)
+   public ApiResponse<PatientDTO> getPatientForFamily(Long patientID) {
+      return toPatientResponse(patientDAO.findById(patientID));
+   }
+
+   private ApiResponse<PatientDTO> toPatientResponse(Optional<Patient> patientOPT) {
       if (patientOPT.isEmpty()) {
          return new ApiResponse<>("Patient not found", null, HttpStatus.NOT_FOUND.value(), false);
       }
