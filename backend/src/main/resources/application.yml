@@ -23,7 +23,7 @@ spring:
       ddl-auto: update
   h2:
     console:
-      enabled: true
+      enabled: false
 
 server:
   port: ${PORT:8181}
