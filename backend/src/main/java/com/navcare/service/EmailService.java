@@ -17,19 +17,22 @@ public class EmailService {
 
     private final JavaMailSender mailSender;
     private final String senderAddress;
+    private final FamilyLinkService familyLinkService;
 
     public EmailService(
         JavaMailSender mailSender,
+        FamilyLinkService familyLinkService,
         @Value("${spring.mail.username:}") String senderAddress
     ) {
         this.mailSender = mailSender;
+        this.familyLinkService = familyLinkService;
         this.senderAddress = senderAddress;
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void sendPatientCreatedNotification(PatientCreatedEvent event) {
         try {
-            sendNotification(event.familyEmail());
+            sendNotification(event.familyEmail(), event.patientId());
         } catch (IllegalArgumentException | IllegalStateException | MailException exception) {
             LOGGER.error(
                 "Patient was created, but its email notification could not be sent ({})",
@@ -38,7 +41,7 @@ public class EmailService {
         }
     }
 
-    private void sendNotification(String recipient) {
+    private void sendNotification(String recipient, Long patientId) {
         if (senderAddress == null || senderAddress.isBlank()) {
             throw new IllegalStateException("GMAIL_USERNAME is not configured");
         }
@@ -51,8 +54,10 @@ public class EmailService {
         message.setTo(recipient);
         message.setSubject("NavCare patient registration");
         message.setText(
-            "A patient has been registered in NavCare. "
-                + "Please contact the hospital directly for more information."
+            "Someone close to you has been admitted to the hospital. "
+                + "Please reach the hospital as soon as possible.\n\n"
+                + "Until you arrive, you can see all the information about the patient at the link below:\n"
+                + familyLinkService.buildLink(patientId)
         );
         mailSender.send(message);
     }

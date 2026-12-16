@@ -43,7 +43,7 @@ public class StaffController {
     @GetMapping("/patient/{patientID}")
     public ResponseEntity<ApiResponse<PatientDTO>> getPatientById(
         @PathVariable Long patientID,
-        @RequestParam Integer staffID
+        @RequestParam(required = false) Integer staffID
     ) {
         ApiResponse<PatientDTO> response = staffService.getPatientById(patientID, staffID);
         return ResponseEntity.status(response.getHttpCode()).body(response);
