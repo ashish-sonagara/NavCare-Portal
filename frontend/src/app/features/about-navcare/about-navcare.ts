@@ -100,7 +100,9 @@ export class AboutNavCare implements AfterViewInit {
     const role = this.sessionService.loggedInUser()?.role;
     if (role === 'ADMIN') return { label: 'Manage staff', link: '/admin/staff' };
     if (role === 'STAFF') return { label: 'Register a patient', link: '/staff/patients/new' };
-    return { label: 'View patient details', link: '/user' };
+    if (role) return { label: 'View patient details', link: '/user' };
+    const family = globalThis.sessionStorage?.getItem('navcare.familyUrl');
+    return family ? { label: 'View patient details', link: family } : { label: 'Log in', link: '/login' };
   });
 
   selectRole(index: number): void {
