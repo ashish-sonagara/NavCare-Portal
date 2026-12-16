@@ -1,4 +1,16 @@
-@if (sessionService.loggedInUser()?.role === 'ADMIN') {
+@if (familyView) {
+  <header class="bar patient-header">
+    <a class="brand" routerLink="/about-navcare">NavCare</a>
+    <nav>
+      <a routerLink="/about-navcare" routerLinkActive="active">About NavCare</a>
+      @if (familyUrl) {
+        <a [routerLink]="familyUrl" routerLinkActive="active">Patient Details</a>
+      } @else {
+        <a routerLink="/login">Log in</a>
+      }
+    </nav>
+  </header>
+} @else if (sessionService.loggedInUser()?.role === 'ADMIN') {
   <header class="bar admin-header">
     <a class="brand" routerLink="/about-navcare">NavCare</a>
     <nav>
@@ -15,17 +27,6 @@
     <nav>
       <a routerLink="/about-navcare" routerLinkActive="active">About NavCare</a>
       <a routerLink="/staff/patients" routerLinkActive="active">Manage Patients</a>
-    </nav>
-    <div class="who">
-      <button type="button" class="btn ghost" (click)="logout()">Log out</button>
-    </div>
-  </header>
-} @else {
-  <header class="bar patient-header">
-    <a class="brand" routerLink="/about-navcare">NavCare</a>
-    <nav>
-      <a routerLink="/about-navcare" routerLinkActive="active">About NavCare</a>
-      <a routerLink="/user" routerLinkActive="active">Patient Details</a>
     </nav>
     <div class="who">
       <button type="button" class="btn ghost" (click)="logout()">Log out</button>

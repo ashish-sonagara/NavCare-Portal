@@ -37,10 +37,10 @@ public class AdminService {
    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(10);
 
    @Transactional(readOnly = true)
-   public ApiResponse<StaffDTO> getStaffById(Integer staffID) {
+   public ApiResponse<StaffDTO> getStaffById(Integer staffID, Integer adminID) {
       Optional<Staff> staffOPT = staffDAO.findById(staffID);
 
-      if (staffOPT.isEmpty()) {
+      if (staffOPT.isEmpty() || !staffOPT.get().getAdmin().getAdminID().equals(adminID)) {
          return new ApiResponse<>("Staff not found", null, HttpStatus.NOT_FOUND.value(), false);
       }
 

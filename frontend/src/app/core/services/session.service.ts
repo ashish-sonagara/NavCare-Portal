@@ -22,4 +22,29 @@ export class SessionService {
     this.session.removeItem('userDTO');
     this.loggedInUser.set(null)
   }
+
+  setStaffID(staffID: number) {
+    this.session.setItem('staffID', staffID.toString())
+  }
+
+  getStaffID() {
+    const staffID = this.session.getItem("staffID");
+    return staffID
+  }
+
+  removeStaffID() {
+    this.session.removeItem('staffID')
+  }
+
+  setPatientID(patientID: number): void {
+    this.session.setItem('patientID', patientID.toString());
+  }
+
+  getPatientID(): string | null {
+    return this.session.getItem('patientID');
+  }
+
+  removePatientID(): void {
+    this.session.removeItem('patientID');
+  }
 }

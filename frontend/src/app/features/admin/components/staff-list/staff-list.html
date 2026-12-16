@@ -1,30 +1,106 @@
-<div class="page-head">
-  <h1>Staff</h1>
-  <a class="btn" routerLink="/admin/staff/new">Add staff</a>
-</div>
+<main class="data-page staff-page">
+  <div class="data-page-header">
+    <div>
+      <p class="data-eyebrow">Administration</p>
+      <h1>Staff</h1>
+    </div>
+    <a class="btn data-primary-action" routerLink="/admin/staff/new" (click)="clearStaffID()">
+      <span aria-hidden="true">+</span>
+      Add staff
+    </a>
+  </div>
 
-<!-- @if (error()) {
-  <div class="error" role="alert">{{ error() }}</div>
-} @else if (staff() === null) {
-  <p class="empty">Loading…</p>
-} @else if (staff()!.length === 0) {
-  <p class="empty panel">No staff yet. Add the first one.</p>
-} @else {
-  <div class="table-wrap">
-    <table class="data">
-      <thead>
-        <tr><th>Name</th><th>Email</th><th>Phone</th><th>Hospital</th></tr>
-      </thead>
-      <tbody>
-        @for (s of staff(); track s.id) {
-          <tr>
-            <td>{{ s.fullName }}</td>
-            <td>{{ s.email }}</td>
-            <td>{{ s.phone }}</td>
-            <td>{{ s.hospitalName }}</td>
-          </tr>
+  <section class="data-panel" aria-label="Staff records">
+    <div class="data-toolbar">
+      <form class="data-search" (ngSubmit)="onSearch()">
+        <label class="data-search-icon" for="staffSearch" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20">
+            <path d="m21 21-4.35-4.35m1.35-5.15a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </label>
+        <input type="search" id="staffSearch" name="staffSearch"
+          placeholder="Search by name, username, email or phone"
+          aria-label="Search staff" [(ngModel)]="searchText" />
+        <button type="submit" class="btn data-search-button">Search</button>
+      </form>
+
+      <div class="data-record-count">
+        <strong>{{ totalRecords }}</strong>
+        <span>{{ totalRecords === 1 ? 'staff member' : 'staff members' }}</span>
+      </div>
+    </div>
+
+    @if (staffLoader && staff().length === 0) {
+      <div class="data-loading" role="status">
+        <div class="spinner" aria-hidden="true"></div>
+        <span>Loading staff...</span>
+      </div>
+    } @else if (!staffLoader && noStaffFound) {
+      <div class="data-empty">
+        <div class="data-empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="42" height="42">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 0h6m-3-3v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h2>No staff found</h2>
+        <p>{{ searchText ? 'Try a different search term.' : 'Add your first staff member to get started.' }}</p>
+        @if (!searchText) {
+          <a class="btn data-primary-action" routerLink="/admin/staff/new" (click)="clearStaffID()">Add staff</a>
         }
-      </tbody>
-    </table>
-  </div> -->
-<!-- } -->
+      </div>
+    } @else {
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone number</th>
+              <th>Date of birth</th>
+              <th>Hospital</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (staffMember of staff(); track staffMember.staffID) {
+              <tr class="clickable-row" tabindex="0" role="link"
+                [attr.aria-label]="'Edit ' + staffMember.name"
+                (click)="editStaff(staffMember.staffID)">
+                <td data-label="Name">
+                  <div class="staff-name-cell">
+                    <span class="staff-avatar" aria-hidden="true">{{ staffMember.name.charAt(0).toUpperCase() }}</span>
+                    <strong>{{ staffMember.name }}</strong>
+                  </div>
+                </td>
+                <td data-label="Email"><a (click)="$event.stopPropagation()" href="mailto:{{ staffMember.email }}">{{ staffMember.email }}</a></td>
+                <td data-label="Phone number"><a (click)="$event.stopPropagation()" href="tel:{{ staffMember.phoneNumber }}">{{ staffMember.phoneNumber }}</a></td>
+                <td data-label="Date of birth">{{ staffMember.dateOfBirth ? (staffMember.dateOfBirth | date: 'dd MMM yyyy') : '—' }}</td>
+                <td data-label="Hospital">
+                  @if (staffMember.hospitalName) {
+                    <div class="hospital-cell">
+                      <span>{{ staffMember.hospitalName }}</span>
+                      @if (staffMember.branchName) {
+                        <small>{{ staffMember.branchName }}</small>
+                      }
+                    </div>
+                  } @else {
+                    —
+                  }
+                </td>
+                <td data-label="Role"><span class="data-status">{{ staffMember.role }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (staff().length > 0 && staff().length < totalRecords) {
+        <div class="data-load-more">
+          <button class="btn ghost" type="button" (click)="fetchAllStaff($event)" [disabled]="staffLoader">
+            {{ staffLoader ? 'Loading...' : 'Load more' }}
+          </button>
+        </div>
+      }
+    }
+  </section>
+</main>

@@ -13,7 +13,6 @@ export const routes: Routes = [
   },
   {
     path: 'about-navcare',
-    canActivate: [authGuard],
     loadComponent: () => import('./features/about-navcare/about-navcare').then((m) => m.AboutNavCare),
   },
   {
@@ -27,8 +26,8 @@ export const routes: Routes = [
     loadChildren: () => import('./features/staff/staff.routes').then((m) => m.STAFF_ROUTES),
   },
   {
-    path: 'user',
-    canActivate: [authGuard, roleGuard('PATIENT')],
+    // Public page opened from the emailed / WhatsApp link: /family/patient/{patientID}. No login needed.
+    path: 'family',
     loadChildren: () => import('./features/user/user.routes').then((m) => m.USER_ROUTES),
   },
   { path: '', pathMatch: 'full', redirectTo: '/login' },

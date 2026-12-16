@@ -16,4 +16,5 @@ public class UserDTO {
     private String phoneNumber;
     private String email;
     private Role role;
+    private String token; // JWT, sent back by login
 }

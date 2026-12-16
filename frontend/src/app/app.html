@@ -1,6 +1,7 @@
-<main>
-    @if (sessionService.isLoggedIn()) {
-        <app-header></app-header>
+<main class="app-shell">
+    @if (isFamilyRoute() || sessionService.isLoggedIn() || isAboutRoute()) {
+        <app-header [familyView]="isFamilyRoute() || (!sessionService.isLoggedIn() && isAboutRoute())" [familyUrl]="familyUrl()"></app-header>
     }
     <router-outlet></router-outlet>
 </main>
+<app-toast-container />

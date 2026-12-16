@@ -1,5 +1,6 @@
 package com.navcare.service;
 
+import java.util.Date;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,7 @@ import com.navcare.model.Role;
 import com.navcare.model.Staff;
 import com.navcare.repository.AdminDAO;
 import com.navcare.repository.StaffDAO;
+import com.navcare.security.JwtService;
 
 @Service
 public class AuthService {
@@ -25,6 +27,9 @@ public class AuthService {
 
   @Autowired
   public StaffDAO staffDAO;
+
+  @Autowired
+  private JwtService jwtService;
 
   private BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(10);
 
@@ -62,7 +67,7 @@ public class AuthService {
     admin.setUserName(createAdmin.getUsername());
     admin.setPhoneNumber(createAdmin.getPhoneNumber());
     admin.setEmail(createAdmin.getEmail());
-    
+    admin.setCreatedAt(new Date());
     admin.setPassword(encoder.encode(createAdmin.getPassword()));
     admin.setRole(Role.ADMIN);
 
@@ -97,6 +102,7 @@ public class AuthService {
       user.setPhoneNumber(admin.getPhoneNumber());
       user.setEmail(admin.getEmail());
       user.setRole(admin.getRole());
+      user.setToken(jwtService.createToken(admin.getAdminID(), admin.getRole()));
 
       return new ApiResponse<>(
         "Logged In Successful as Admin",
@@ -124,6 +130,7 @@ public class AuthService {
       user.setPhoneNumber(staff.getPhoneNumber());
       user.setEmail(staff.getEmail());
       user.setRole(staff.getRole());
+      user.setToken(jwtService.createToken(staff.getStaffID(), staff.getRole()));
 
       return new ApiResponse<>(
           "Logged In Successful as Staff",

@@ -5,6 +5,7 @@ import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.navcare.model.PatientCondition;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -54,6 +55,11 @@ public class PatientDTO {
     @NotBlank(message = "Family contact phone is required")
     @Pattern(regexp = "^\\d{10}$", message = "Family contact phone must have a 10 digit number")
     private String familyContactPhone;
+
+    @NotBlank(message = "Family email is required")
+    @Email(message = "Enter a valid family email address")
+    @Size(max = 254, message = "Family email must not exceed 254 characters")
+    private String familyEmail;
 
     @NotBlank(message = "Hospital name is required")
     private String hospitalName;
