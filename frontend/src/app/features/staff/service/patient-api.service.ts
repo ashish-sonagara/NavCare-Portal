@@ -16,6 +16,11 @@ export class PatientAPIService {
     return this.apiService.getParams(`staff/patient/${patientID}`, new HttpParams().set('staffID', staffID))
   }
 
+  /** Read-only lookup used by the family page (no staff session, so no staffID). */
+  getPatientForFamily(patientID: number) {
+    return this.apiService.get(`staff/patient/${patientID}`)
+  }
+
   addPatient(body: PatientDTO) {
     return this.apiService.post('staff/patient/addPatient', body)
   }

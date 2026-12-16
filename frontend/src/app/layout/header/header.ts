@@ -1,4 +1,4 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { SessionService } from '../../core/services/session.service';
 
@@ -11,6 +11,10 @@ import { SessionService } from '../../core/services/session.service';
 export class Header {
   readonly router = inject(Router);
   readonly sessionService = inject(SessionService);
+
+  @Input() familyView = false;
+  /** Family page to return to (public visitors only). */
+  @Input() familyUrl: string | null = null;
 
   constructor() {}
 
