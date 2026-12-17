@@ -271,48 +271,23 @@ cd backend
 mvn spring-boot:run
 ```
 
-### 3. Frontend (port **4200**)
+The Spring Boot API starts on:
+
+```text
+http://localhost:8181
+```
+
+The port can be overridden with the `PORT` environment variable.
+
+### 4. Configure and run the frontend
+
+Open a second terminal from the repository root:
+
 ```bash
 cd frontend
 npm install
 npm start
 ```
-The frontend calls the API directly at `environment.serverUrl` (`http://localhost:8181/`, see `frontend/src/app/environment.ts`). CORS on the backend allows `http://localhost:4200`.
-
-### 4. First login
-There are **no seeded demo accounts**. Create them in this order:
-1. Open `http://localhost:4200/sign-up` and register an **Admin** account.
-2. Log in as the Admin and add a **Staff** member from the Admin Panel.
-3. Log in as that Staff member and register patients.
-
-Login uses **username + password** (not email).
-
-## API overview
-
-All responses use the same envelope: `{ message, data, httpCode, success }`. List endpoints return `data: { pageNo, totalRecords, records }` and accept `pageNo` (starts at 1), `pageSize` and optional `searchText`.
-
-**Authentication**
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/authentication/registerAdmin` | Create an admin account |
-| POST | `/authentication/login` | Log in (admin or staff) |
-
-**Admin**
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/admin/staff/staffList?adminID=` | Paged, searchable staff list |
-| GET | `/admin/staff/{staffID}` | Get one staff member |
-| POST | `/admin/staff/addStaff` | Add staff |
-| PUT | `/admin/staff/{staffID}` | Update staff |
-
-**Staff**
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/staff/patient/patientList?staffID=` | Paged list; search by patient or family name and phone |
-| GET | `/staff/patient/{patientID}?staffID=` | Get one patient |
-| POST | `/staff/patient/addPatient` | Register patient |
-| PUT | `/staff/patient/{patientID}` | Update patient |
-| DELETE | `/staff/patient/{patientID}?staffID=` | Delete patient |
 
 The Angular development server starts on:
 
