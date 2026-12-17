@@ -8,6 +8,8 @@ A web-based platform that helps hospital staff record emergency patient details 
 
 [**Live Demo**](https://navcare-emergency-portal.vercel.app) · [**Report a Bug**](../../issues) · [**Request a Feature**](../../issues)
 
+<sub>⏳ The backend runs on a free hosting tier, so the first load may take up to 1 minute while the server wakes up. After that, it works normally.</sub>
+
 </div>
 
 ---
@@ -20,7 +22,7 @@ When a person is injured away from home, their family may not know which hospita
 
 Hospital administrators can manage staff accounts, while hospital staff can register emergency patients and maintain their admission details. A family-facing page allows relatives to view the available patient information and navigate to the hospital using the location details provided by staff.
 
-The project is based on the research paper _“NavCare: A Web-Based Emergency Patient Information and Family Coordination Portal – A Conceptual System Design”_ by Ashish Sonagara and Ms. K. Ramya, Department of Computer Engineering, Silver Oak University.
+The project is based on the research paper _“NavCare: A Web-Based Emergency Patient Information and Family Coordination Portal – A Conceptual System Design”_ by Ashish Sonagara and Ms. K. Ramya (Department of Computer Engineering, Silver Oak University), published in the _Journal of Advance and Future Research_ (JAAFR), Vol. 4, Issue 10, October 2026, ISSN 2984-889X.
 
 > **Project status:** This repository contains a working software prototype based on the research concept. It is not a hospital-certified product and must not be used to store real patient information or support clinical decisions.
 
@@ -218,7 +220,7 @@ Install the following:
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<your-github-username>/NavCare-Portal.git
+git clone https://github.com/ashish-sonagara/NavCare-Portal.git
 cd NavCare-Portal
 ```
 
