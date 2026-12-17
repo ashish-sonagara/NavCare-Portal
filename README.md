@@ -454,11 +454,6 @@ The research paper describes a broader conceptual system. The repository impleme
 | Family page periodic refresh                                                | Implemented                                                          |
 | Email notification after patient registration                               | Implemented; requires SMTP configuration                             |
 | WhatsApp template notification after patient registration                   | Implemented; requires valid Meta configuration and approved template |
-| Secure random family token, expiry, revocation, and OTP                     | Not implemented                                                      |
-| Digital consent lifecycle and consent audit trail                           | Not implemented                                                      |
-| Field-level medical information visibility controls                         | Not implemented                                                      |
-| Comprehensive automated test suite                                          | Not implemented                                                      |
-
 ---
 
 ## Research Background
